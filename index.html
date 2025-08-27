@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jjang - Gaming Settings</title>
+    <link rel="icon" type="image/png" href="menu-logo.png">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f0f0f 0%, #1a1a2e 50%, #16213e 100%);
+            color: #ffffff;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 400px;
+            margin: 0 auto;
+            padding: 20px;
+            position: relative;
+        }
+
+        .header {
+            text-align: center;
+            padding: 20px 0;
+            position: relative;
+        }
+
+        .time {
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 16px;
+            font-weight: 600;
+            color: #00ffff;
+        }
+
+        .title {
+            font-size: 32px;
+            font-weight: bold;
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4, #45b7d1, #96ceb4);
+            background-size: 300% 300%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: gradientShift 3s ease-in-out infinite;
+            text-shadow: 0 0 30px rgba(255, 107, 107, 0.5);
+        }
+
+        .battery {
+            position: absolute;
+            right: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .settings-section {
+            margin: 30px 0;
+        }
+
+        .section-title {
+            font-size: 18px;
+            margin-bottom: 20px;
+            color: #4ecdc4;
+            font-weight: 600;
+            text-shadow: 0 0 10px rgba(78, 205, 196, 0.5);
+        }
+
+        .setting-item {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 15px;
+            border: 1px solid rgba(78, 205, 196, 0.2);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .setting-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(78, 205, 196, 0.1), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .setting-item:hover::before {
+            left: 100%;
+        }
+
+        .setting-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(78, 205, 196, 0.2);
+            border-color: #4ecdc4;
+        }
+
+        .setting-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 10px;
+        }
+
+        .setting-icon {
+            width: 24px;
+            height: 24px;
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            box-shadow: 0 0 15px rgba(78, 205, 196, 0.5);
+        }
+
+        .setting-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #ffffff;
+            flex-grow: 1;
+        }
+
+        .setting-subtitle {
+            font-size: 14px;
+            color: #4ecdc4;
+            margin-bottom: 15px;
+        }
+
+        .slider-container {
+            position: relative;
+            margin: 15px 0;
+        }
+
+        .slider {
+            width: 100%;
+            height: 6px;
+            background: linear-gradient(90deg, #1e3c72, #2a5298);
+            border-radius: 10px;
+            appearance: none;
+            outline: none;
+            position: relative;
+        }
+
+        .slider::-webkit-slider-thumb {
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 0 15px rgba(78, 205, 196, 0.8);
+            transition: all 0.3s ease;
+        }
+
+        .slider::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+            box-shadow: 0 0 25px rgba(78, 205, 196, 1);
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 60px;
+            height: 30px;
+            margin-left: auto;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: #2c3e50;
+            transition: 0.4s;
+            border-radius: 30px;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 22px;
+            width: 22px;
+            left: 4px;
+            bottom: 4px;
+            background: linear-gradient(45deg, #bdc3c7, #ecf0f1);
+            transition: 0.4s;
+            border-radius: 50%;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        input:checked + .toggle-slider {
+            background: linear-gradient(45deg, #4ecdc4, #44a08d);
+            box-shadow: 0 0 15px rgba(78, 205, 196, 0.5);
+        }
+
+        input:checked + .toggle-slider:before {
+            transform: translateX(30px);
+            background: linear-gradient(45deg, #ffffff, #f8f9fa);
+        }
+
+        .fov-section {
+            text-align: center;
+            margin: 30px 0;
+        }
+
+        .fov-title {
+            font-size: 20px;
+            color: #ff6b6b;
+            margin-bottom: 20px;
+            text-shadow: 0 0 15px rgba(255, 107, 107, 0.5);
+        }
+
+        .fov-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #4ecdc4;
+            margin-bottom: 10px;
+        }
+
+        .info-section {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(15px);
+            border-radius: 20px;
+            padding: 25px;
+            margin-top: 30px;
+            border: 1px solid rgba(78, 205, 196, 0.1);
+        }
+
+        .info-title {
+            color: #4ecdc4;
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            text-shadow: 0 0 10px rgba(78, 205, 196, 0.5);
+        }
+
+        .info-item {
+            margin-bottom: 8px;
+            color: #bdc3c7;
+            font-size: 14px;
+            line-height: 1.6;
+            padding-left: 15px;
+            position: relative;
+        }
+
+        .info-item::before {
+            content: '•';
+            position: absolute;
+            left: 0;
+            color: #4ecdc4;
+            font-size: 16px;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(78, 205, 196, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(78, 205, 196, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(78, 205, 196, 0); }
+        }
+
+        .sparkle {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .sparkle::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent 30%, rgba(255,255,255,0.1) 50%, transparent 70%);
+            animation: sparkleMove 3s infinite;
+            pointer-events: none;
+        }
+
+        @keyframes sparkleMove {
+            0% { transform: translateX(-100%) translateY(-100%) rotate(45deg); }
+            100% { transform: translateX(100%) translateY(100%) rotate(45deg); }
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            border-radius: 10px;
+            color: white;
+            font-weight: 600;
+            z-index: 1000;
+            transform: translateX(300px);
+            transition: transform 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        .notification.success {
+            background: linear-gradient(45deg, #4ecdc4, #44a08d);
+            border-left: 4px solid #2ecc71;
+        }
+
+        .notification.warning {
+            background: linear-gradient(45deg, #ff6b6b, #e74c3c);
+            border-left: 4px solid #f39c12;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        .slider:disabled {
+            cursor: not-allowed;
+            filter: grayscale(1);
+            opacity: 0.5 !important;
+        }
+
+        /* Mobile responsive */
+        @media (max-width: 480px) {
+            .container {
+                padding: 15px;
+            }
+            
+            .title {
+                font-size: 28px;
+            }
+            
+            .setting-item {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="time">13:20</div>
+            <h1 class="title">Jjang</h1>
+            <div class="battery">📶 📶 🔋</div>
+        </div>
+
+        <div class="settings-section">
+            <h2 class="section-title">Chức Năng & Chỉ Số</h2>
+            
+            <div class="setting-item sparkle">
+                <div class="setting-header">
+                    <div class="setting-icon pulse">🎯</div>
+                    <div class="setting-title">Auto Headshot</div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="autoHeadshot" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+                <div class="setting-subtitle">Độ Chính Xác: <span id="autoHeadshotValue">85</span>%</div>
+                <input type="range" class="slider" id="autoHeadshotSlider" min="0" max="100" value="85">
+            </div>
+
+            <div class="setting-item sparkle">
+                <div class="setting-header">
+                    <div class="setting-icon pulse">🔥</div>
+                    <div class="setting-title">Aim Fire</div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="aimFire" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+                <div class="setting-subtitle">Sức mạnh Aim: <span id="aimFireValue">70</span></div>
+                <input type="range" class="slider" id="aimFireSlider" min="0" max="100" value="70">
+            </div>
+
+            <div class="setting-item sparkle">
+                <div class="setting-header">
+                    <div class="setting-icon">⚡</div>
+                    <div class="setting-title">Buff 120FPS</div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="buff120fps" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+                <div class="setting-subtitle">Tần số khung hình: <span id="buff120fpsValue">120</span>Hz</div>
+                <input type="range" class="slider" id="buff120fpsSlider" min="30" max="120" value="120">
+            </div>
+
+            <div class="setting-item sparkle">
+                <div class="setting-header">
+                    <div class="setting-icon">🛡️</div>
+                    <div class="setting-title">Ghim Đầu Mạnh</div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="ghimDauManh" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+                <div class="setting-subtitle">Mức Ghim: <span id="ghimDauManhValue">90</span>%</div>
+                <input type="range" class="slider" id="ghimDauManhSlider" min="0" max="100" value="90">
+            </div>
+
+            <div class="setting-item sparkle">
+                <div class="setting-header">
+                    <div class="setting-icon">💥</div>
+                    <div class="setting-title">Đạn Thẳng</div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="danThang" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+                <div class="setting-subtitle">Độ Ổn Định: <span id="danThangValue">95</span>%</div>
+                <input type="range" class="slider" id="danThangSlider" min="0" max="100" value="95">
+            </div>
+        </div>
+
+        <div class="fov-section">
+            <div class="fov-title">Aim Fov: <span class="fov-value">120°</span></div>
+            <input type="range" class="slider" min="0" max="360" value="120" id="fovSlider">
+            <div style="display: flex; justify-content: space-between; margin-top: 5px; color: #7f8c8d;">
+                <span>0°</span>
+                <span>360°</span>
+            </div>
+        </div>
+
+        <div class="info-section">
+            <div class="info-title">Thông Tin Buff Màn</div>
+            <div class="info-item">Độ nhạy màn hình: 100%</div>
+            <div class="info-item">Chống rung giật khi kéo tâm</div>
+            <div class="info-item">Tăng tốc độ phản hồi cảm ứng</div>
+            <div class="info-item">Cân bằng điểm chết (Deadzone fix)</div>
+            <div class="info-item">Hỗ trợ kéo tâm mượt trên mọi thiết bị</div>
+            <div class="info-item">Ưu tiên hướng đầu, tự động cân vùng head hitbox</div>
+            <div class="info-item">Buff FPS: hỗ trợ 90—120FPS nếu thiết bị cho phép</div>
+        </div>
+    </div>
+
+    <script>
+        // FOV Slider functionality
+        const fovSlider = document.getElementById('fovSlider');
+        const fovValue = document.querySelector('.fov-value');
+        
+        fovSlider.addEventListener('input', function() {
+            fovValue.textContent = this.value + '°';
+        });
+
+        // Toggle switches functionality with visual feedback
+        const toggles = document.querySelectorAll('.toggle-switch input');
+        toggles.forEach(toggle => {
+            toggle.addEventListener('change', function() {
+                const settingItem = this.closest('.setting-item');
+                const settingTitle = settingItem.querySelector('.setting-title').textContent;
+                
+                if (this.checked) {
+                    settingItem.style.borderColor = '#4ecdc4';
+                    settingItem.style.boxShadow = '0 0 20px rgba(78, 205, 196, 0.3)';
+                    settingItem.style.background = 'rgba(78, 205, 196, 0.1)';
+                    
+                    // Show notification
+                    showNotification(`${settingTitle} đã được BẬT`, 'success');
+                } else {
+                    settingItem.style.borderColor = 'rgba(78, 205, 196, 0.2)';
+                    settingItem.style.boxShadow = 'none';
+                    settingItem.style.background = 'rgba(255, 255, 255, 0.05)';
+                    
+                    // Show notification
+                    showNotification(`${settingTitle} đã được TẮT`, 'warning');
+                }
+                
+                // Update slider based on toggle state
+                const slider = settingItem.querySelector('.slider');
+                if (slider) {
+                    slider.disabled = !this.checked;
+                    if (!this.checked) {
+                        slider.style.filter = 'grayscale(1)';
+                        slider.style.opacity = '0.3';
+                    } else {
+                        slider.style.filter = 'none';
+                        slider.style.opacity = '1';
+                    }
+                }
+            });
+            
+            // Initialize slider state based on toggle
+            const settingItem = toggle.closest('.setting-item');
+            const slider = settingItem.querySelector('.slider');
+            if (slider && !toggle.checked) {
+                slider.disabled = true;
+                slider.style.filter = 'grayscale(1)';
+                slider.style.opacity = '0.3';
+            }
+        });
+
+        // Slider effects with real-time value updates
+        const sliders = document.querySelectorAll('.slider');
+        sliders.forEach(slider => {
+            slider.addEventListener('input', function() {
+                if (this.disabled) return;
+                
+                const value = this.value;
+                const max = this.max;
+                const percentage = (value / max) * 100;
+                this.style.background = `linear-gradient(90deg, #4ecdc4 0%, #44a08d ${percentage}%, #1e3c72 ${percentage}%, #2a5298 100%)`;
+                
+                // Update corresponding value display
+                const valueSpan = this.parentElement.querySelector('[id*="Value"]');
+                if (valueSpan) {
+                    valueSpan.textContent = value;
+                }
+            });
+            
+            // Initialize slider background
+            const value = slider.value;
+            const max = slider.max;
+            const percentage = (value / max) * 100;
+            slider.style.background = `linear-gradient(90deg, #4ecdc4 0%, #44a08d ${percentage}%, #1e3c72 ${percentage}%, #2a5298 100%)`;
+        });
+
+        // Add interactive effects
+        document.addEventListener('DOMContentLoaded', function() {
+            const settingItems = document.querySelectorAll('.setting-item');
+            settingItems.forEach(item => {
+                item.addEventListener('mouseenter', function() {
+                    if (!this.classList.contains('disabled')) {
+                        this.style.transform = 'translateY(-5px) scale(1.02)';
+                    }
+                });
+                
+                item.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateY(0) scale(1)';
+                });
+            });
+        });
+
+        // Notification system
+        function showNotification(message, type) {
+            // Remove existing notifications
+            const existingNotifications = document.querySelectorAll('.notification');
+            existingNotifications.forEach(notification => notification.remove());
+            
+            // Create new notification
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            
+            // Show notification
+            setTimeout(() => {
+                notification.classList.add('show');
+            }, 100);
+            
+            // Hide notification after 3 seconds
+            setTimeout(() => {
+                notification.classList.remove('show');
+                setTimeout(() => {
+                    if (notification.parentNode) {
+                        notification.remove();
+                    }
+                }, 300);
+            }, 3000);
+        }
+
+        // Add some extra visual feedback
+        document.addEventListener('click', function(e) {
+            if (e.target.closest('.toggle-switch')) {
+                const toggle = e.target.closest('.toggle-switch');
+                toggle.style.transform = 'scale(0.95)';
+                setTimeout(() => {
+                    toggle.style.transform = 'scale(1)';
+                }, 150);
+            }
+        });
+    </script>
+</body>
+</html>
